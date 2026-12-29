@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin HRD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: #F8FAFC; color: #1E293B; padding-bottom: 40px; }
+        .login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%); display: flex; align-items: center; justify-content: center; z-index: 2000; }
+        .login-card { background: #FFFFFF; width: 90%; max-width: 380px; padding: 30px; border-radius: 16px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); text-align: center; }
+        .login-title { font-size: 20px; font-weight: 700; color: #0F172A; margin-bottom: 6px; }
+        .login-subtitle { font-size: 13px; color: #64748B; margin-bottom: 24px; }
+        .form-group { text-align: left; margin-bottom: 14px; }
+        .form-label { font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 6px; display: block; }
+        
+        .password-wrapper { position: relative; width: 100%; }
+        .form-input { width: 100%; padding: 10px 40px 10px 14px; font-size: 13px; border: 1px solid #CBD5E1; border-radius: 8px; outline: none; }
+        .form-input-normal, .form-select { width: 100%; padding: 10px 14px; font-size: 13px; border: 1px solid #CBD5E1; border-radius: 8px; outline: none; background: #FFFFFF; }
+        .form-input:focus, .form-input-normal:focus, .form-select:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        .toggle-password { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #64748B; display: flex; align-items: center; justify-content: center; padding: 4px; }
+        .toggle-password:hover { color: #1E293B; }
+
+        .btn-primary { width: 100%; background: #2563EB; color: #FFFFFF; border: none; padding: 11px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+        .btn-primary:hover { background: #1D4ED8; }
+        .navbar { background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%); color: #FFFFFF; padding: 16px 24px; }
+        .navbar-container { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .brand-title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        .nav-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .clock-badge { background: rgba(255,255,255,0.15); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; font-family: monospace; border: 1px solid rgba(255,255,255,0.2); }
+        .btn-refresh, .btn-settings, .btn-logout { background-color: #FFFFFF; color: #2563EB; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-settings { background-color: #475569; color: #FFFFFF; }
+        .btn-logout { background-color: #EF4444; color: #FFFFFF; }
+        .main-container { max-width: 1280px; margin: 28px auto 0; padding: 0 20px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 28px; }
+        .stat-card { background: #FFFFFF; padding: 20px; border-radius: 14px; border: 1px solid #E2E8F0; }
+        .stat-label { font-size: 13px; color: #64748B; font-weight: 500; margin-bottom: 8px; }
+        .stat-value { font-size: 28px; font-weight: 700; color: #0F172A; }
+        .stat-value.masuk { color: #16A34A; } .stat-value.lembur { color: #D97706; } .stat-value.pending { color: #DC2626; }
+        .content-panel { background: #FFFFFF; border-radius: 16px; border: 1px solid #E2E8F0; overflow: hidden; }
+        .panel-toolbar { padding: 20px 24px; border-bottom: 1px solid #F1F5F9; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+        .tab-group { display: flex; background: #F1F5F9; padding: 4px; border-radius: 10px; gap: 4px; }
+        .tab-btn { padding: 8px 18px; font-size: 13px; font-weight: 600; border: none; border-radius: 8px; background: transparent; color: #64748B; cursor: pointer; }
+        .tab-btn.active { background: #FFFFFF; color: #2563EB; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .filter-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+        .filter-item { display: flex; flex-direction: column; gap: 4px; }
+        .filter-label-small { font-size: 11px; font-weight: 600; color: #64748B; }
+        .input-search, .input-date { padding: 9px 14px; font-size: 13px; border: 1px solid #CBD5E1; border-radius: 8px; outline: none; background: #FFFFFF; color: #1E293B; }
+        .input-search:focus, .input-date:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        .btn-reset-filter { background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; padding: 9px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: 600; height: 38px; }
+        .btn-reset-filter:hover { background: #E2E8F0; color: #1E293B; }
+        .btn-add-employee { background: #10B981; color: #FFFFFF; border: none; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; height: 38px; }
+        .table-responsive { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background-color: #F8FAFC; color: #475569; font-size: 12px; font-weight: 600; padding: 14px 20px; border-bottom: 1px solid #E2E8F0; white-space: nowrap; }
+        td { padding: 16px 20px; font-size: 13px; border-bottom: 1px solid #F1F5F9; color: #334155; }
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+        .badge-masuk { background: #DCFCE7; color: #15803D; } .badge-masuk .badge-dot { background: #15803D; }
+        .badge-pulang { background: #FEE2E2; color: #B91C1C; } .badge-pulang .badge-dot { background: #B91C1C; }
+        .badge-lembur { background: #FEF3C7; color: #B45309; } .badge-lembur .badge-dot { background: #B45309; }
+        .badge-pending { background: #FEF3C7; color: #D97706; } .badge-pending .badge-dot { background: #D97706; }
+        .badge-approved { background: #DCFCE7; color: #15803D; } .badge-approved .badge-dot { background: #15803D; }
+        .badge-rejected { background: #FEE2E2; color: #B91C1C; } .badge-rejected .badge-dot { background: #B91C1C; }
+        .btn-action { padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; border: none; cursor: pointer; margin-right: 4px; }
+        .btn-approve { background: #16A34A; color: white; } .btn-reject { background: #DC2626; color: white; } .btn-edit { background: #2563EB; color: white; } .btn-delete { background: #EF4444; color: white; }
+        .location-text { color: #64748B; font-size: 12px; line-height: 1.4; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+        .empty-state { padding: 40px; text-align: center; color: #94A3B8; font-size: 14px; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-card { background: #FFFFFF; width: 90%; max-width: 440px; border-radius: 16px; overflow: hidden; }
+        .modal-header { padding: 16px 20px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 15px; font-weight: 700; color: #0F172A; }
+        .modal-close { background: none; border: none; font-size: 18px; color: #64748B; cursor: pointer; }
+        .modal-body { padding: 20px; max-height: 80vh; overflow-y: auto; text-align: center; }
+        .modal-img { width: 100%; max-height: 400px; object-fit: contain; border-radius: 12px; border: 1px solid #E2E8F0; background: #000000; }
+        .modal-info { margin-top: 14px; background: #F8FAFC; padding: 12px 14px; border-radius: 10px; font-size: 12px; color: #475569; text-align: left; }
+        .btn-view-photo { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <!-- OVERLAY LOGIN -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-card">
+            <div class="login-title">🔑 Login Admin HRD</div>
+            <div class="login-subtitle">Dashboard Realtime Database</div>
+            <div class="form-group">
+                <label class="form-label">Username Admin</label>
+                <input type="text" id="loginUsername" placeholder="Username" class="form-input-normal">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="loginPassword" placeholder="••••••••" class="form-input">
+                    <button type="button" class="toggle-password" onclick="togglePasswordVisibility('loginPassword', this)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </button>
+                </div>
+            </div>
+            <button id="btnLoginSubmit" class="btn-primary">Masuk</button>
+        </div>
+    </div>
+
+    <header class="navbar">
+        <div class="navbar-container">
+            <div class="brand-title">🏢 Admin HRD (Realtime DB)</div>
+            <div class="nav-controls">
+                <div id="clock" class="clock-badge">--:--:--</div>
+                <button id="btnRefreshData" class="btn-refresh">🔄 Refresh</button>
+                <button id="btnOpenSettings" class="btn-settings">⚙️ Pengaturan</button>
+                <button id="btnLogoutAdmin" class="btn-logout">🚪 Keluar</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- METRICS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Absen Masuk</div>
+                <div id="statMasuk" class="stat-value masuk">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Absen Lembur</div>
+                <div id="statLembur" class="stat-value lembur">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Pengajuan Pending</div>
+                <div id="statPending" class="stat-value pending">0</div>
+            </div>
+        </div>
+
+        <div class="content-panel">
+            <div class="panel-toolbar">
+                <div class="tab-group">
+                    <button id="tabAbsensiBtn" class="tab-btn active">Riwayat Presensi</button>
+                    <button id="tabPengajuanBtn" class="tab-btn">Pengajuan Izin</button>
+                    <button id="tabKaryawanBtn" class="tab-btn">Data Karyawan</button>
+                </div>
+                <div class="filter-group">
+                    <div class="filter-item">
+                        <span class="filter-label-small">Cari Nama</span>
+                        <input type="text" id="searchInput" placeholder="Cari..." class="input-search">
+                    </div>
+                    <div class="filter-item" id="dateFilterWrapper">
+                        <span class="filter-label-small">Filter Tanggal</span>
+                        <input type="date" id="dateFilter" class="input-date">
+                    </div>
+                    <button id="btnResetFilter" class="btn-reset-filter">✕ Reset</button>
+                    <button id="btnOpenAddKaryawan" class="btn-add-employee" style="display: none;">+ Tambah Karyawan</button>
+                </div>
+            </div>
+
+            <div id="sectionAbsensi" class="table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>Waktu</th><th>Nama</th><th>Tipe</th><th>Selfie</th><th>Lokasi</th><th>Catatan</th></tr>
+                    </thead>
+                    <tbody id="tableAbsensiBody"><tr><td colspan="6" class="empty-state">Memuat...</td></tr></tbody>
+                </table>
+            </div>
+
+            <div id="sectionPengajuan" class="table-responsive" style="display: none;">
+                <table>
+                    <thead>
+                        <tr><th>Nama</th><th>Tipe</th><th>Tanggal</th><th>Keterangan</th><th>Status</th><th>Tindakan</th></tr>
+                    </thead>
+                    <tbody id="tablePengajuanBody"><tr><td colspan="6" class="empty-state">Memuat...</td></tr></tbody>
+                </table>
+            </div>
+
+            <div id="sectionKaryawan" class="table-responsive" style="display: none;">
+                <table>
+                    <thead>
+                        <tr><th>User ID / NIK</th><th>Nama</th><th>Jabatan</th><th>Tindakan</th></tr>
+                    </thead>
+                    <tbody id="tableKaryawanBody"><tr><td colspan="4" class="empty-state">Memuat...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="photoModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">📷 Bukti Selfie</div>
+                <button id="btnCloseModal" class="modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <img id="modalImagePreview" src="" class="modal-img" alt="Bukti Selfie">
+                <div class="modal-info">
+                    <div id="modalEmpName"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="karyawanModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div id="modalKaryawanTitle" class="modal-title">👤 Buat Akun Karyawan Baru</div>
+                <button id="btnCloseKaryawanModal" class="modal-close">✕</button>
+            </div>
+            <div class="modal-body" style="text-align: left;">
+                <input type="hidden" id="isEditMode" value="false">
+                <div class="form-group"><label class="form-label">Username / NIK (Untuk Login)</label><input type="text" id="addNik" class="form-input-normal"></div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="addPassword" class="form-input">
+                        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('addPassword', this)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group"><label class="form-label">Nama Lengkap</label><input type="text" id="addNama" class="form-input-normal"></div>
+                <div class="form-group"><label class="form-label">Jabatan</label><input type="text" id="addJabatan" class="form-input-normal"></div>
+                <button id="btnSaveKaryawan" class="btn-primary">Simpan Karyawan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PENGATURAN ADMIN (DITAMBAHKAN INPUT URL FOTO LOGIN) -->
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">⚙️ Pengaturan Sistem & Klien</div>
+                <button id="btnCloseSettingsModal" class="modal-close">✕</button>
+            </div>
+            <div class="modal-body" style="text-align: left;">
+                <!-- 1. USER -->
+                <div class="form-group">
+                    <label class="form-label">Username Admin Baru</label>
+                    <input type="text" id="setAdminUser" class="form-input-normal" placeholder="Username baru">
+                </div>
+
+                <!-- 2. PASSWORD -->
+                <div class="form-group">
+                    <label class="form-label">Password Admin Baru</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="setAdminPass" class="form-input" placeholder="Password baru">
+                        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('setAdminPass', this)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. URL FIREBASE -->
+                <div class="form-group">
+                    <label class="form-label">URL Firebase Database (Klien)</label>
+                    <input type="text" id="setFirebaseUrl" class="form-input-normal" placeholder="https://xxx-default-rtdb.firebaseio.com">
+                </div>
+
+                <!-- 4. API IMGBB -->
+                <div class="form-group">
+                    <label class="form-label">API Key ImgBB</label>
+                    <input type="text" id="setImgbbKey" class="form-input-normal" placeholder="Masukkan API Key ImgBB">
+                </div>
+
+                <!-- 5. URL FOTO MENU LOGIN (BARU) -->
+                <div class="form-group">
+                    <label class="form-label">URL Foto / Logo Menu Login</label>
+                    <input type="text" id="setLoginLogoUrl" class="form-input-normal" placeholder="https://i.ibb.co/... atau link gambar">
+                </div>
+                
+                <hr style="border: 0; border-top: 1px solid #E2E8F0; margin: 16px 0;">
+                
+                <!-- 6. AUTO-PURGE -->
+                <div class="form-group">
+                    <label class="form-label" style="color: #DC2626; font-weight: 700;">🗑️ Auto-Purge</label>
+                    <select id="purgeDuration" class="form-select">
+                        <option value="1"> > 1 Bulan</option>
+                        <option value="2"> > 2 Bulan</option>
+                        <option value="3" selected> > 3 Bulan (Default)</option>
+                    </select>
+                </div>
+
+                <button id="btnSaveSettings" class="btn-primary">Simpan Pengaturan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // @ts-check
+        /** @type {any[]} */
+        let rawAbsensiData = [], rawPengajuanData = [], rawKaryawanData = [];
+        let currentTab = 'absensi';
+
+        // Set default credentials & settings jika belum ada di localStorage
+        if (!localStorage.getItem('admin_user')) localStorage.setItem('admin_user', 'admin');
+        if (!localStorage.getItem('admin_pass')) localStorage.setItem('admin_pass', 'admin123');
+        if (!localStorage.getItem('imgbb_api_key')) localStorage.setItem('imgbb_api_key', '');
+        if (!localStorage.getItem('purge_months')) localStorage.setItem('purge_months', '3');
+        if (!localStorage.getItem('firebase_url')) localStorage.setItem('firebase_url', 'https://absensi-esa-default-rtdb.firebaseio.com');
+        if (!localStorage.getItem('login_logo_url')) localStorage.setItem('login_logo_url', '');
+
+        // Fungsi dinamis untuk mengambil URL Firebase yang aktif
+        function getFirebaseUrl() {
+            let url = localStorage.getItem('firebase_url') || "https://absensi-esa-default-rtdb.firebaseio.com";
+            if (url.endsWith('/')) {
+                url = url.slice(0, -1);
+            }
+            return url;
+        }
+
+        /** 
+         * @param {string} fieldId 
+         * @param {HTMLElement} btn 
+         */
+        function togglePasswordVisibility(fieldId, btn) {
+            const inputEl = /** @type {HTMLInputElement} */ (document.getElementById(fieldId));
+            if (!inputEl) return;
+            if (inputEl.type === 'password') {
+                inputEl.type = 'text';
+                btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+            } else {
+                inputEl.type = 'password';
+                btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+            }
+        }
+        window.togglePasswordVisibility = togglePasswordVisibility;
+
+        setInterval(() => { 
+            const clockEl = document.getElementById('clock');
+            if (clockEl) clockEl.innerText = new Date().toLocaleTimeString('id-ID'); 
+        }, 1000);
+
+        function checkAuth() {
+            if (localStorage.getItem('admin_login') === 'true') {
+                const overlay = document.getElementById('loginOverlay');
+                if (overlay) overlay.style.display = 'none';
+                fetchData();
+            } else {
+                const overlay = document.getElementById('loginOverlay');
+                if (overlay) overlay.style.display = 'flex';
+            }
+        }
+
+        async function fetchData() {
+            try {
+                const BASE_URL = getFirebaseUrl();
+                const resAbs = await fetch(BASE_URL + "/absensi.json");
+                const dataAbs = await resAbs.json() || {};
+                rawAbsensiData = Object.keys(dataAbs).map(k => ({ id: k, ...dataAbs[k] }));
+
+                // Jalankan pengecekan pembersihan data otomatis di background
+                checkAndAutoPurge();
+
+                const resIzin = await fetch(BASE_URL + "/pengajuan_izin.json");
+                const dataIzin = await resIzin.json() || {};
+                rawPengajuanData = Object.keys(dataIzin).map(k => ({ id: k, ...dataIzin[k] }));
+
+                const resKary = await fetch(BASE_URL + "/karyawan.json");
+                const dataKary = await resKary.json() || {};
+                rawKaryawanData = Object.keys(dataKary).map(k => ({ id: k, ...dataKary[k] }));
+
+                // Sinkronisasi atau simpan pengaturan logo login ke node /pengaturan/logoUrl di Firebase agar aplikasi Android bisa membacanya
+                const logoUrlLocal = localStorage.getItem('login_logo_url') || '';
+                if (logoUrlLocal) {
+                    await fetch(BASE_URL + "/pengaturan/logoUrl.json", {
+                        method: 'PUT',
+                        body: JSON.stringify(logoUrlLocal)
+                    });
+                }
+
+                updateStats(); filterData();
+            } catch (err) { console.error(err); }
+        }
+
+        // Fungsi Pembersihan Otomatis Di Latar Belakang (Dilindungi validasi timestamp valid)
+        async function checkAndAutoPurge() {
+            const purgeMonthsSetting = parseInt(localStorage.getItem('purge_months') || '3');
+            const now = new Date().getTime();
+            const limitMs = purgeMonthsSetting * 30 * 24 * 60 * 60 * 1000; 
+            const BASE_URL = getFirebaseUrl();
+
+            for (const item of rawAbsensiData) {
+                if (item.timestamp && typeof item.timestamp === 'number' && item.timestamp > 0) {
+                    if ((now - item.timestamp) > limitMs) {
+                        await fetch(BASE_URL + "/absensi/" + item.id + ".json", { method: 'DELETE' });
+                    }
+                }
+            }
+        }
+
+        function updateStats() {
+            let masuk = 0, lembur = 0, pending = 0;
+            const today = new Date().toISOString().split('T')[0];
+            rawAbsensiData.forEach(item => {
+                if(item.timestamp && new Date(item.timestamp).toISOString().split('T')[0] === today) {
+                    if((item.tipe||'').toLowerCase() === 'masuk') masuk++;
+                    if((item.tipe||'').toLowerCase() === 'lembur') lembur++;
+                }
+            });
+            rawPengajuanData.forEach(item => { if((item.status||'') === 'PENDING') pending++; });
+            
+            const elMasuk = document.getElementById('statMasuk');
+            const elLembur = document.getElementById('statLembur');
+            const elPending = document.getElementById('statPending');
+            
+            if (elMasuk) elMasuk.innerText = String(masuk);
+            if (elLembur) elLembur.innerText = String(lembur);
+            if (elPending) elPending.innerText = String(pending);
+        }
+
+        function filterData() {
+            const searchInput = /** @type {HTMLInputElement} */ (document.getElementById('searchInput'));
+            const dateFilter = /** @type {HTMLInputElement} */ (document.getElementById('dateFilter'));
+            const q = searchInput ? searchInput.value.toLowerCase() : '';
+            const selectedDate = dateFilter ? dateFilter.value : '';
+
+            if (currentTab === 'absensi') {
+                let filtered = rawAbsensiData.filter(i => (i.nama||'').toLowerCase().includes(q));
+                if (selectedDate) {
+                    filtered = filtered.filter(i => {
+                        const itemDate = i.timestamp ? new Date(i.timestamp).toISOString().split('T')[0] : '';
+                        return itemDate === selectedDate;
+                    });
+                }
+                renderAbsensi(filtered);
+            } else if (currentTab === 'pengajuan') {
+                let filtered = rawPengajuanData.filter(i => (i.nama||'').toLowerCase().includes(q));
+                renderPengajuan(filtered);
+            } else {
+                renderKaryawan(rawKaryawanData.filter(i => (i.nama||'').toLowerCase().includes(q) || (i.username||i.id||'').includes(q)));
+            }
+        }
+
+        /** @param {any[]} data */
+        function renderAbsensi(data) {
+            const tbody = document.getElementById('tableAbsensiBody');
+            if(!tbody) return;
+            if(data.length===0) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Tidak ada data</td></tr>'; return; }
+            tbody.innerHTML = data.map(item => {
+                const fotoSrc = item.fotoUrl || item.foto || item.image || '';
+                return `<tr>
+                    <td>${item.waktu || new Date(item.timestamp).toLocaleString('id-ID')}</td>
+                    <td><b>${item.nama||'-'}</b></td>
+                    <td><span class="badge badge-masuk">${item.tipe||'MASUK'}</span></td>
+                    <td><button onclick="window.showPhoto('${fotoSrc}', '${item.nama||''}')" class="btn-view-photo">Lihat Foto</button></td>
+                    <td><div class="location-text">${item.lokasi||'-'}</div></td>
+                    <td>${item.catatan||'-'}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        /** @param {any[]} data */
+        function renderPengajuan(data) {
+            const tbody = document.getElementById('tablePengajuanBody');
+            if(!tbody) return;
+            if(data.length===0) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Tidak ada data</td></tr>'; return; }
+            tbody.innerHTML = data.map(item => {
+                const s = item.status || 'PENDING';
+                return `<tr>
+                    <td><b>${item.nama||'-'}</b></td>
+                    <td>${item.tipe||'-'}</td>
+                    <td>${item.tanggalMulai} - ${item.tanggalSelesai}</td>
+                    <td>${item.alasan||'-'}</td>
+                    <td><b>${s}</b></td>
+                    <td>
+                        ${s === 'PENDING' ? `<button onclick="window.updateStatus('${item.id}', 'APPROVED')" class="btn-action btn-approve">Setujui</button>
+                        <button onclick="window.updateStatus('${item.id}', 'REJECTED')" class="btn-action btn-reject">Tolak</button>` : '-'}
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        /** 
+         * @param {string} id 
+         * @param {string} stat 
+         */
+        async function updateStatus(id, stat) {
+            if(!confirm('Ubah status menjadi ' + stat + '?')) return;
+            const BASE_URL = getFirebaseUrl();
+            await fetch(BASE_URL + "/pengajuan_izin/" + id + "/status.json", { method: 'PUT', body: JSON.stringify(stat) });
+            fetchData();
+        }
+        window.updateStatus = updateStatus;
+
+        /** @param {any[]} data */
+        function renderKaryawan(data) {
+            const tbody = document.getElementById('tableKaryawanBody');
+            if(!tbody) return;
+            if(data.length===0) { tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Tidak ada data</td></tr>'; return; }
+            tbody.innerHTML = data.map(item => {
+                const safeItem = JSON.stringify(item).replace(/"/g, '&quot;');
+                return `<tr>
+                    <td><b>${item.username || item.id}</b></td>
+                    <td>${item.nama||'-'}</td>
+                    <td>${item.jabatan||'Staff'}</td>
+                    <td>
+                        <button onclick="window.openEditKaryawan(${safeItem})" class="btn-action btn-edit">Edit</button>
+                        <button onclick="window.deleteKaryawan('${item.id}')" class="btn-action btn-delete">Hapus</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        /** @param {string} id */
+        async function deleteKaryawan(id) {
+            if(!confirm('Hapus akun ini?')) return;
+            const BASE_URL = getFirebaseUrl();
+            await fetch(BASE_URL + "/karyawan/" + id + ".json", { method: 'DELETE' });
+            fetchData();
+        }
+        window.deleteKaryawan = deleteKaryawan;
+
+        /** @param {any} item */
+        function openEditKaryawan(item) {
+            const elNik = /** @type {HTMLInputElement} */ (document.getElementById('addNik'));
+            const elPass = /** @type {HTMLInputElement} */ (document.getElementById('addPassword'));
+            const elNama = /** @type {HTMLInputElement} */ (document.getElementById('addNama'));
+            const elJabatan = /** @type {HTMLInputElement} */ (document.getElementById('addJabatan'));
+            const isEdit = /** @type {HTMLInputElement} */ (document.getElementById('isEditMode'));
+            const modalTitle = document.getElementById('modalKaryawanTitle');
+            const modal = document.getElementById('karyawanModal');
+
+            if (elNik) { elNik.value = item.username || item.id || ''; elNik.disabled = true; }
+            if (elPass) elPass.value = item.password || '';
+            if (elNama) elNama.value = item.nama || '';
+            if (elJabatan) elJabatan.value = item.jabatan || '';
+            if (isEdit) isEdit.value = 'true';
+            if (modalTitle) modalTitle.innerText = '✏️ Edit Data Karyawan';
+            if (modal) modal.classList.add('active');
+        }
+        window.openEditKaryawan = openEditKaryawan;
+
+        async function saveKaryawan() {
+            const elNik = /** @type {HTMLInputElement} */ (document.getElementById('addNik'));
+            const elPass = /** @type {HTMLInputElement} */ (document.getElementById('addPassword'));
+            const elNama = /** @type {HTMLInputElement} */ (document.getElementById('addNama'));
+            const elJabatan = /** @type {HTMLInputElement} */ (document.getElementById('addJabatan'));
+            const isEdit = /** @type {HTMLInputElement} */ (document.getElementById('isEditMode'));
+
+            const id = elNik ? elNik.value.trim() : '';
+            const pass = elPass ? elPass.value.trim() : '';
+            const nama = elNama ? elNama.value.trim() : '';
+            if(!id || !pass || !nama) return alert('Username/NIK, Password, dan Nama Wajib Diisi!');
+            
+            try {
+                const BASE_URL = getFirebaseUrl();
+                await fetch(BASE_URL + "/karyawan/" + id + ".json", {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        username: id,
+                        password: pass,
+                        nama: nama,
+                        jabatan: elJabatan ? elJabatan.value : '',
+                        timestamp: Date.now()
+                    })
+                });
+                alert(isEdit.value === 'true' ? 'Data karyawan berhasil diperbarui!' : 'Akun berhasil dibuat!');
+                const modal = document.getElementById('karyawanModal');
+                if (modal) modal.classList.remove('active');
+                fetchData();
+            } catch(e) { alert('Gagal menyimpan'); }
+        }
+
+        /** @param {string} tab */
+        function switchTab(tab) {
+            currentTab = tab;
+            ['absensi','pengajuan','karyawan'].forEach(t => {
+                const btn = document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)+'Btn');
+                const sec = document.getElementById('section'+t.charAt(0).toUpperCase()+t.slice(1));
+                if (btn) btn.classList.remove('active');
+                if (sec) sec.style.display = 'none';
+            });
+            const activeBtn = document.getElementById('tab'+tab.charAt(0).toUpperCase()+tab.slice(1)+'Btn');
+            const activeSec = document.getElementById('section'+tab.charAt(0).toUpperCase()+tab.slice(1));
+            if (activeBtn) activeBtn.classList.add('active');
+            if (activeSec) activeSec.style.display = 'block';
+            
+            const btnAdd = document.getElementById('btnOpenAddKaryawan');
+            const dateFilterWrapper = document.getElementById('dateFilterWrapper');
+            const btnReset = document.getElementById('btnResetFilter');
+
+            if (btnAdd) btnAdd.style.display = tab === 'karyawan' ? 'inline-block' : 'none';
+            if (dateFilterWrapper) dateFilterWrapper.style.display = tab === 'absensi' ? 'flex' : 'none';
+            if (btnReset) btnReset.style.display = tab === 'absensi' ? 'inline-block' : 'none';
+
+            filterData();
+        }
+
+        /** 
+         * @param {string} url 
+         * @param {string} nama 
+         */
+        function showPhoto(url, nama) {
+            const imgPrev = /** @type {HTMLImageElement} */ (document.getElementById('modalImagePreview'));
+            const empName = document.getElementById('modalEmpName');
+            const photoMod = document.getElementById('photoModal');
+
+            if (imgPrev) {
+                imgPrev.src = (url && url !== "undefined" && url !== "null") ? url : "";
+            }
+            if (empName) empName.innerText = "Nama: " + nama;
+            if (photoMod) photoMod.classList.add('active');
+        }
+        window.showPhoto = showPhoto;
+
+        const btnLoginSubmit = document.getElementById('btnLoginSubmit');
+        if (btnLoginSubmit) {
+            btnLoginSubmit.onclick = () => {
+                const u = /** @type {HTMLInputElement} */ (document.getElementById('loginUsername'));
+                const p = /** @type {HTMLInputElement} */ (document.getElementById('loginPassword'));
+                const savedUser = localStorage.getItem('admin_user') || 'admin';
+                const savedPass = localStorage.getItem('admin_pass') || 'admin123';
+
+                if(u && p && u.value === savedUser && p.value === savedPass) {
+                    localStorage.setItem('admin_login', 'true'); checkAuth();
+                } else alert('Username atau Password Admin Salah!');
+            };
+        }
+
+        const btnLogoutAdmin = document.getElementById('btnLogoutAdmin');
+        if (btnLogoutAdmin) btnLogoutAdmin.onclick = () => { localStorage.removeItem('admin_login'); checkAuth(); };
+
+        const btnRefreshData = document.getElementById('btnRefreshData');
+        if (btnRefreshData) btnRefreshData.onclick = fetchData;
+
+        // PENGATURAN ADMIN & AUTO PURGE
+        const btnOpenSettings = document.getElementById('btnOpenSettings');
+        if (btnOpenSettings) {
+            btnOpenSettings.onclick = () => {
+                const modal = document.getElementById('settingsModal');
+                const setUsr = /** @type {HTMLInputElement} */ (document.getElementById('setAdminUser'));
+                const setPwd = /** @type {HTMLInputElement} */ (document.getElementById('setAdminPass'));
+                const setFbUrl = /** @type {HTMLInputElement} */ (document.getElementById('setFirebaseUrl'));
+                const setImg = /** @type {HTMLInputElement} */ (document.getElementById('setImgbbKey'));
+                const setLoginLogo = /** @type {HTMLInputElement} */ (document.getElementById('setLoginLogoUrl'));
+                const purgeSel = /** @type {HTMLSelectElement} */ (document.getElementById('purgeDuration'));
+
+                if (setUsr) setUsr.value = localStorage.getItem('admin_user') || 'admin';
+                if (setPwd) setPwd.value = localStorage.getItem('admin_pass') || 'admin123';
+                if (setFbUrl) setFbUrl.value = localStorage.getItem('firebase_url') || 'https://absensi-esa-default-rtdb.firebaseio.com';
+                if (setImg) setImg.value = localStorage.getItem('imgbb_api_key') || '';
+                if (setLoginLogo) setLoginLogo.value = localStorage.getItem('login_logo_url') || '';
+                if (purgeSel) purgeSel.value = localStorage.getItem('purge_months') || '3';
+                if (modal) modal.classList.add('active');
+            };
+        }
+
+        const btnCloseSettingsModal = document.getElementById('btnCloseSettingsModal');
+        if (btnCloseSettingsModal) {
+            btnCloseSettingsModal.onclick = () => {
+                const modal = document.getElementById('settingsModal');
+                if (modal) modal.classList.remove('active');
+            };
+        }
+
+        const btnSaveSettings = document.getElementById('btnSaveSettings');
+        if (btnSaveSettings) {
+            btnSaveSettings.onclick = () => {
+                const setUsr = /** @type {HTMLInputElement} */ (document.getElementById('setAdminUser'));
+                const setPwd = /** @type {HTMLInputElement} */ (document.getElementById('setAdminPass'));
+                const setFbUrl = /** @type {HTMLInputElement} */ (document.getElementById('setFirebaseUrl'));
+                const setImg = /** @type {HTMLInputElement} */ (document.getElementById('setImgbbKey'));
+                const setLoginLogo = /** @type {HTMLInputElement} */ (document.getElementById('setLoginLogoUrl'));
+                const purgeSel = /** @type {HTMLSelectElement} */ (document.getElementById('purgeDuration'));
+
+                const newU = setUsr ? setUsr.value.trim() : '';
+                const newP = setPwd ? setPwd.value.trim() : '';
+                const newFbUrl = setFbUrl ? setFbUrl.value.trim() : '';
+                const newImgKey = setImg ? setImg.value.trim() : '';
+                const newLoginLogo = setLoginLogo ? setLoginLogo.value.trim() : '';
+                const purgeMonths = purgeSel ? purgeSel.value : '3';
+
+                if (!newU || !newP || !newFbUrl) {
+                    alert('Username, Password Admin, dan URL Firebase tidak boleh kosong!');
+                    return;
+                }
+
+                localStorage.setItem('admin_user', newU);
+                localStorage.setItem('admin_pass', newP);
+                localStorage.setItem('firebase_url', newFbUrl);
+                localStorage.setItem('imgbb_api_key', newImgKey);
+                localStorage.setItem('login_logo_url', newLoginLogo);
+                localStorage.setItem('purge_months', purgeMonths);
+
+                alert('Pengaturan berhasil disimpan!');
+                
+                const modal = document.getElementById('settingsModal');
+                if (modal) modal.classList.remove('active');
+                
+                fetchData();
+            };
+        }
+
+        const tabAbsensiBtn = document.getElementById('tabAbsensiBtn');
+        if (tabAbsensiBtn) tabAbsensiBtn.onclick = () => switchTab('absensi');
+
+        const tabPengajuanBtn = document.getElementById('tabPengajuanBtn');
+        if (tabPengajuanBtn) tabPengajuanBtn.onclick = () => switchTab('pengajuan');
+
+        const tabKaryawanBtn = document.getElementById('tabKaryawanBtn');
+        if (tabKaryawanBtn) tabKaryawanBtn.onclick = () => switchTab('karyawan');
+
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) searchInput.oninput = filterData;
+
+        const dateFilterInput = document.getElementById('dateFilter');
+        if (dateFilterInput) dateFilterInput.onchange = filterData;
+
+        const btnResetFilter = document.getElementById('btnResetFilter');
+        if (btnResetFilter) {
+            btnResetFilter.onclick = () => {
+                const sIn = /** @type {HTMLInputElement} */ (document.getElementById('searchInput'));
+                const dIn = /** @type {HTMLInputElement} */ (document.getElementById('dateFilter'));
+                if (sIn) sIn.value = ''; 
+                if (dIn) dIn.value = ''; 
+                filterData();
+            };
+        }
+
+        const btnCloseModal = Glide = document.getElementById('btnCloseModal');
+        if (btnCloseModal) btnCloseModal.onclick = () => {
+            const m = document.getElementById('photoModal');
+            if (m) m.classList.remove('active');
+        };
+
+        const btnOpenAddKaryawan = document.getElementById('btnOpenAddKaryawan');
+        if (btnOpenAddKaryawan) btnOpenAddKaryawan.onclick = () => {
+            const elNik = /** @type {HTMLInputElement} */ (document.getElementById('addNik'));
+            const elPass = /** @type {HTMLInputElement} */ (document.getElementById('addPassword'));
+            const elNama = /** @type {HTMLInputElement} */ (document.getElementById('addNama'));
+            const elJabatan = /** @type {HTMLInputElement} */ (document.getElementById('addJabatan'));
+            const isEdit = /** @type {HTMLInputElement} */ (document.getElementById('isEditMode'));
+            const modalTitle = document.getElementById('modalKaryawanTitle');
+            const modal = document.getElementById('karyawanModal');
+
+            if (elNik) { elNik.value = ''; elNik.disabled = false; }
+            if (elPass) elPass.value = '';
+            if (elNama) elNama.value = '';
+            if (elJabatan) elJabatan.value = '';
+            if (isEdit) isEdit.value = 'false';
+            if (modalTitle) modalTitle.innerText = '👤 Buat Akun Karyawan Baru';
+            if (modal) modal.classList.add('active');
+        };
+
+        const btnCloseKaryawanModal = document.getElementById('btnCloseKaryawanModal');
+        if (btnCloseKaryawanModal) {
+            btnCloseKaryawanModal.onclick = () => {
+                const m = document.getElementById('karyawanModal');
+                if (m) m.classList.remove('active');
+            };
+        }
+
+        const btnSaveKaryawan = document.getElementById('btnSaveKaryawan');
+        if (btnSaveKaryawan) btnSaveKaryawan.onclick = saveKaryawan;
+
+        checkAuth();
+        switchTab('absensi');
+    </script>
+</body>
+</html>
